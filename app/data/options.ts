@@ -1,3 +1,6 @@
+import type { TemplatePreset } from "@/app/create/personalize/builder-config";
+import { occasionTemplates } from "./occasion-templates";
+
 export const occasions = [
   { name: "Birthday", description: "Their day, made more personal", symbol: "01" },
   { name: "Anniversary", description: "Celebrate another chapter", symbol: "02" },
@@ -44,7 +47,7 @@ export const giftStyles = [
   { name: "Classic", description: "Timeless and familiar", symbol: "✉" },
 ] as const;
 
-export type GiftTemplate = {
+export type GiftTemplate = TemplatePreset & {
   id: string;
   name: string;
   giftType: (typeof giftTypes)[number]["name"];
@@ -58,6 +61,7 @@ export type GiftTemplate = {
 };
 
 export const giftTemplates: GiftTemplate[] = [
+  ...occasionTemplates,
   { id: "letter-heartfelt", name: "From the Heart", giftType: "Digital Letter", description: "A warm paper letter for the words you do not want rushed.", styles: ["Heartfelt", "Romantic", "Classic"], occasions: ["Anniversary", "Valentine’s Day", "Just Because", "Thank You"], recipients: ["Partner", "Best Friend", "Mother", "Someone Special"], theme: "Rose", layout: "classic", decoration: "botanical" },
   { id: "letter-minimal", name: "Quiet Words", giftType: "Digital Letter", description: "A restrained letter that keeps every bit of attention on the message.", styles: ["Minimal", "Elegant"], occasions: ["Graduation", "Thank You", "Congratulations", "Other"], recipients: ["Friend", "Coworker", "Teacher", "Father"], theme: "Wine", layout: "editorial", decoration: "minimal" },
   { id: "card-celebrate", name: "Little Celebration", giftType: "Greeting Card", description: "A cheerful folded card with a warm inside message.", styles: ["Fun", "Cute", "Classic"], occasions: ["Birthday", "Graduation", "Congratulations", "Christmas"], recipients: ["Best Friend", "Friend", "Sibling", "Family"], theme: "Gold", layout: "playful", decoration: "sparkles" },
@@ -70,6 +74,12 @@ export const giftTemplates: GiftTemplate[] = [
   { id: "box-elegant", name: "Wrapped for You", giftType: "Gift Box", description: "A polished collection of notes, memories, and a final reveal.", styles: ["Elegant", "Romantic", "Heartfelt"], occasions: ["Anniversary", "Valentine’s Day", "Congratulations"], recipients: ["Partner", "Someone Special", "Mother"], theme: "Wine", layout: "editorial", decoration: "hearts" },
   { id: "jar-heartfelt", name: "Open When You Need It", giftType: "Wish Jar", description: "Small notes to open one at a time whenever they need a lift.", styles: ["Heartfelt", "Cozy", "Classic"], occasions: ["Just Because", "Birthday", "Friendship", "Thank You"], recipients: ["Best Friend", "Friend", "Sibling", "Family"], theme: "Sage", layout: "classic", decoration: "botanical" },
   { id: "jar-sweet", name: "Little Wishes", giftType: "Wish Jar", description: "A sweet collection of tiny wishes, reminders, and affectionate notes.", styles: ["Cute", "Romantic", "Fun"], occasions: ["Birthday", "Valentine’s Day", "Anniversary", "Christmas"], recipients: ["Partner", "Best Friend", "Someone Special"], theme: "Rose", layout: "playful", decoration: "hearts" },
+  { id: "letter-garden", name: "Garden Post", giftType: "Digital Letter", description: "Botanical stationery for gratitude and everyday affection.", styles: ["Cozy", "Heartfelt"], occasions: ["Thank You", "Friendship", "Just Because"], recipients: ["Mother", "Friend", "Teacher"], theme: "Sage", layout: "editorial", decoration: "botanical" },
+  { id: "card-midnight", name: "After Hours", giftType: "Greeting Card", description: "Wine-toned stationery with a little starlight for their next chapter.", styles: ["Elegant", "Classic"], occasions: ["Graduation", "Congratulations", "Anniversary"], recipients: ["Partner", "Coworker", "Father"], theme: "Wine", layout: "classic", decoration: "sparkles" },
+  { id: "flowers-golden", name: "Golden Hour", giftType: "Virtual Flowers", description: "A sunlit floral keepsake to brighten an ordinary afternoon.", styles: ["Cozy", "Elegant"], occasions: ["Thank You", "Just Because", "Birthday"], recipients: ["Mother", "Family", "Friend"], theme: "Gold", layout: "editorial", decoration: "botanical" },
+  { id: "album-rose", name: "Tender Chapters", giftType: "Memory Album", description: "A rosy scrapbook for the people and moments you hold close.", styles: ["Romantic", "Cute"], occasions: ["Anniversary", "Valentine’s Day", "Friendship"], recipients: ["Partner", "Best Friend", "Someone Special"], theme: "Rose", layout: "playful", decoration: "hearts" },
+  { id: "box-garden", name: "Small Comforts", giftType: "Gift Box", description: "A quiet green collection of thoughtful little pick-me-ups.", styles: ["Cozy", "Minimal"], occasions: ["Thank You", "Just Because", "Friendship"], recipients: ["Friend", "Mother", "Family"], theme: "Sage", layout: "classic", decoration: "botanical" },
+  { id: "jar-golden", name: "Pocketful of Sunshine", giftType: "Wish Jar", description: "Golden wishes and a shower of confetti for brighter days ahead.", styles: ["Fun", "Heartfelt"], occasions: ["Graduation", "Congratulations", "Birthday"], recipients: ["Sibling", "Best Friend", "Friend"], theme: "Gold", layout: "playful", decoration: "sparkles" },
 ];
 
 export function recommendTemplates({ occasion, recipient, giftType, style }: { occasion?: string; recipient?: string; giftType: string; style?: string }) {

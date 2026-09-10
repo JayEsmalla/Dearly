@@ -1,3 +1,5 @@
+import type { GiftFormatDetails } from "./gift-format-experience";
+
 export type GiftTypography = "serif" | "handwritten" | "clean";
 export type GiftBackground = "paper" | "blush" | "warm" | "contrast";
 export type GiftLayout = "classic" | "editorial" | "playful";
@@ -25,6 +27,14 @@ export type TemplatePreset = {
   theme: "Rose" | "Wine" | "Sage" | "Gold";
   layout: GiftLayout;
   decoration: GiftDecoration;
+  style?: string;
+  presentation?: Partial<Pick<GiftPresentation, "typography" | "background" | "effect">>;
+  starter?: {
+    message: string;
+    finalMessage: string;
+    signature?: string;
+    details?: Partial<GiftFormatDetails>;
+  };
 };
 
 export const defaultPresentation: GiftPresentation = {
@@ -47,10 +57,12 @@ const styleDefaults: Record<string, Partial<GiftPresentation>> = {
 };
 
 export function getPresentationDefaults(template?: TemplatePreset | null, style?: string) {
-  const stylePreset = style ? styleDefaults[style] ?? {} : {};
+  const selectedStyle = style ?? template?.style;
+  const stylePreset = selectedStyle ? styleDefaults[selectedStyle] ?? {} : {};
   return {
     ...defaultPresentation,
     ...stylePreset,
+    ...template?.presentation,
     ...(template ? { layout: template.layout, decoration: template.decoration } : {}),
   } satisfies GiftPresentation;
 }

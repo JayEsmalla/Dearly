@@ -20,7 +20,7 @@ export default async function PersonalizePage({ searchParams }: PersonalizePageP
     : undefined;
 
   const template: TemplatePreset | null = selected
-    ? { id: selected.id, name: selected.name, theme: selected.theme, layout: selected.layout, decoration: selected.decoration }
+    ? { ...selected, style: selected.styles[0] }
     : null;
 
   return (

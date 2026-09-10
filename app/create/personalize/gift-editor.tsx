@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { giftTemplates } from "@/app/data/options";
 import { WorkflowHeader } from "@/app/ui/navigation";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 import { RecipientExperience } from "@/app/ui/recipient-experience";
@@ -168,10 +169,10 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
 
   const [recipient, setRecipient] = useState("Mia");
   const [sender, setSender] = useState("Leo");
-  const [message, setMessage] = useState(defaultMessage);
-  const [finalMessage, setFinalMessage] = useState(defaultFinalMessage);
-  const [signature, setSignature] = useState(defaultSignature);
-  const [details, setDetails] = useState(defaultGiftFormatDetails);
+  const [message, setMessage] = useState(template?.starter?.message ?? defaultMessage);
+  const [finalMessage, setFinalMessage] = useState(template?.starter?.finalMessage ?? defaultFinalMessage);
+  const [signature, setSignature] = useState(template?.starter?.signature ?? defaultSignature);
+  const [details, setDetails] = useState({ ...defaultGiftFormatDetails, ...template?.starter?.details });
   const [theme, setTheme] = useState(initialTheme);
   const [presentation, setPresentation] = useState<GiftPresentation>(initialPresentation);
   const [photos, setPhotos] = useState<GiftPhoto[]>([]);
@@ -179,6 +180,7 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
   const [backgroundAudio, setBackgroundAudio] = useState<File | null>(null);
   const [voiceMessage, setVoiceMessage] = useState<File | null>(null);
   const [mediaError, setMediaError] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState("content");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [hasPreviewed, setHasPreviewed] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -195,6 +197,16 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
   const previewTriggerRef = useRef<HTMLButtonElement>(null);
   const draftKey = getDraftKey(occasion, gift, templateId);
 
+  useEffect(() => {
+    const syncSection = () => {
+      const section = window.location.hash.replace("#builder-", "");
+      setActiveSection(["content", "design", "effects", "delivery", "preview"].includes(section) ? section : "content");
+    };
+    const timer = window.setTimeout(syncSection, 0);
+    window.addEventListener("hashchange", syncSection);
+    return () => { window.clearTimeout(timer); window.removeEventListener("hashchange", syncSection); };
+  }, []);
+
   const templatePresentation = () => getPresentationDefaults(template, style);
   const templateTheme = () => themes.find((option) => option.name === getThemeName(template, style)) ?? themes[0];
 
@@ -203,10 +215,10 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
       const fallbackPresentation = getPresentationDefaults(template, style);
       let restoredRecipient = "Mia";
       let restoredSender = "Leo";
-      let restoredMessage = defaultMessage;
-      let restoredFinalMessage = defaultFinalMessage;
-      let restoredSignature = defaultSignature;
-      let restoredDetails = { ...defaultGiftFormatDetails };
+      let restoredMessage = template?.starter?.message ?? defaultMessage;
+      let restoredFinalMessage = template?.starter?.finalMessage ?? defaultFinalMessage;
+      let restoredSignature = template?.starter?.signature ?? defaultSignature;
+      let restoredDetails = { ...defaultGiftFormatDetails, ...template?.starter?.details };
       let restoredTheme = themes.find((option) => option.name === getThemeName(template, style)) ?? themes[0];
       let restoredPresentation = fallbackPresentation;
       let restoredPhotos: GiftPhoto[] = [];
@@ -345,10 +357,10 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
 
   const resetTemplate = () => {
     beginEdit();
-    setMessage(defaultMessage);
-    setFinalMessage(defaultFinalMessage);
-    setSignature(defaultSignature);
-    setDetails({ ...defaultGiftFormatDetails });
+    setMessage(template?.starter?.message ?? defaultMessage);
+    setFinalMessage(template?.starter?.finalMessage ?? defaultFinalMessage);
+    setSignature(template?.starter?.signature ?? defaultSignature);
+    setDetails({ ...defaultGiftFormatDetails, ...template?.starter?.details });
     setTheme(templateTheme());
     setPresentation(templatePresentation());
     setPhotos([]);
@@ -565,16 +577,19 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
   const experienceProps = { gift, recipient, sender, message, details, signature, photos, presentation, finalMessage };
 
   return (
-    <main className="editor-shell">
+    <main className="editor-shell" data-section={activeSection}>
+      <div inert={previewOpen}>
       <WorkflowHeader
         backHref={`/create?${backParams.toString()}`}
         backLabel="Templates"
-        context={`${gift}${template?.name ? ` · ${template.name}` : ""}`}
+        context={`${gift}${template?.name ? ` · Based on ${template.name}` : ""}`}
         exitLabel="Exit builder"
       />
 
-      <nav className="editor-mobile-tabs" aria-label="Gift builder sections">
-        <a href="#builder-content">Content</a><a href="#builder-design">Design</a><a href="#builder-effects">Effects</a><a href="#builder-delivery">Delivery</a><a href="#builder-preview">Preview</a>
+      <nav className="editor-section-nav" aria-label="Gift builder sections">
+        {["content", "design", "effects", "delivery", "preview"].map((section) => (
+          <a key={section} href={`#builder-${section}`} aria-current={activeSection === section ? "location" : undefined} onClick={() => setActiveSection(section)}>{section === "content" ? "Write" : section === "delivery" ? "Send" : section[0].toUpperCase() + section.slice(1)}</a>
+        ))}
       </nav>
 
       <div className="editor-workspace">
@@ -651,11 +666,23 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
 
           <section className="builder-section" id="builder-design" aria-labelledby="builder-design-title">
             <div className="builder-section-heading"><span>02</span><h2 id="builder-design-title">Design</h2></div>
+            <fieldset className="builder-choice-group">
+              <legend>Try a complete look · keeps your words and photos</legend>
+              <div className="builder-choice-row">
+                {giftTemplates.filter((item) => item.giftType === gift).map((item) => (
+                  <button type="button" key={item.id} onClick={() => {
+                    beginEdit();
+                    setTheme(themes.find((option) => option.name === item.theme) ?? themes[0]);
+                    setPresentation(getPresentationDefaults({ ...item, style: item.styles[0] }));
+                  }}>{item.name}</button>
+                ))}
+              </div>
+            </fieldset>
             <fieldset className="theme-picker">
               <legend>Color mood</legend>
               <div className="theme-options">
                 {themes.map((option) => (
-                  <button aria-pressed={theme.name === option.name} className={theme.name === option.name ? "selected" : ""} key={option.name} onClick={() => { beginEdit(); setTheme(option); }} type="button">
+                  <button aria-label={option.name} aria-pressed={theme.name === option.name} className={theme.name === option.name ? "selected" : ""} key={option.name} onClick={() => { beginEdit(); setTheme(option); }} type="button">
                     <i style={{ backgroundColor: option.color }} aria-hidden="true">{theme.name === option.name ? "✓" : ""}</i><span>{option.name}</span>
                   </button>
                 ))}
@@ -689,14 +716,14 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
           </section>
 
           {!publishedGift ? (
-            <>
+            <div className="builder-publish-actions">
               <button ref={previewTriggerRef} className="preview-button" type="button" onClick={openPreview} disabled={!recipient.trim() || !sender.trim() || !message.trim() || !finalMessage.trim()}>
                 Wrap & preview <span aria-hidden="true">→</span>
               </button>
-              <button className="publish-button" type="button" onClick={publishCurrentGift} disabled={!hasPreviewed || publishing || !recipient.trim() || !sender.trim() || !message.trim() || Boolean(giftPin && giftPin.length < 4) || Boolean(opensAt && expiresAt && new Date(opensAt).getTime() >= new Date(expiresAt).getTime())}>{publishing ? "Publishing…" : hasPreviewed ? "Publish gift" : "Preview before publishing"}</button>
+              <button className="publish-button" data-ready={hasPreviewed} type="button" onClick={publishCurrentGift} disabled={!hasPreviewed || publishing || !recipient.trim() || !sender.trim() || !message.trim() || Boolean(giftPin && giftPin.length < 4) || Boolean(opensAt && expiresAt && new Date(opensAt).getTime() >= new Date(expiresAt).getTime())}>{publishing ? "Publishing…" : hasPreviewed ? "Publish gift" : "Preview before publishing"}</button>
               {publishError && <p className="publish-error" role="alert">{publishError}</p>}
               <p className="local-note"><span aria-hidden="true">i</span> Guest publishing uses a public recipient link and a separate private management link.</p>
-            </>
+            </div>
           ) : (
             <section className="share-panel" aria-live="polite">
               <span className="share-success">Gift published</span><h2>Your link is ready.</h2><p>Send this private link directly to {recipient}.</p>
@@ -713,13 +740,15 @@ export default function GiftEditor({ occasion, gift, recipientType, style, templ
         </section>
 
         <section className="editor-preview" id="builder-preview" aria-label="Live gift preview" style={previewStyle}>
-          <div className="preview-label"><span><i /> Live preview</span><span>{template?.name ?? "Recipient view"}</span></div>
+          <div className="preview-label"><span><i /> Live preview</span><span>{"Recipient view"}</span></div>
           <div className="preview-canvas">
             <span className="preview-occasion">{occasion}</span>
             <GiftFormatExperience {...experienceProps} compact />
             <span className="preview-watermark">Made with Dearly</span>
           </div>
         </section>
+      </div>
+
       </div>
 
       {previewOpen && (
