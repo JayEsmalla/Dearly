@@ -5,12 +5,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AdjustPhoto, PhotoPicker, type GiftAttachment } from "@/app/christmas/photo";
 import { centered, type PhotoLayout, type Point } from "@/app/christmas/photo-layout";
 import { attachPhoto, type SavedGift } from "@/app/christmas/photo-upload";
-import { getSupabaseBrowser } from "@/lib/supabase/browser";
+import { saveGift } from "@/app/christmas/publish";
+import { rememberSaved } from "@/app/christmas/delivery";
 import { Bouquet, Florist } from "@/app/christmas/bouquet";
 import { pack, starters } from "@/app/christmas/arrangement";
 import { reserveWishes, startingTree } from "@/app/christmas/tree-layout";
 import { formats, type HistoryEntry, type Kind, type Present } from "@/app/christmas/gifts";
-import { rememberGift, standalonePath, toInput } from "@/app/christmas/delivery";
 import { Keepsake, Opening } from "@/app/christmas/reveal";
 import { Share } from "@/app/christmas/share";
 import { Choice, Envelope, Tree } from "@/app/christmas/decorations";
@@ -71,44 +71,19 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
     setError("");
     window.scrollTo({top: 0, behavior: "instant"});
   }
-  function finish(sharePath: string, managementPath?: string, publicId?: string) {
-    const result = {
-      recipientName: gift.recipient,
-      shareUrl: new URL(sharePath, location.origin).href,
-      managementUrl: managementPath && new URL(managementPath, location.origin).href,
-      savedAt: new Date().toISOString(), publicId,
-    };
-    rememberGift(result);
-    setPhoto(null);
-    setEntry(result);
-    window.scrollTo({top: 0, behavior: "instant"});
-  }
-  async function saveGift(): Promise<SavedGift> {
-    const session = await getSupabaseBrowser()?.auth.getSession();
-    const token = session?.data.session?.access_token;
-    const response = await fetch("/api/gifts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
-      body: JSON.stringify(toInput(gift)),
-    });
-    const result = await response.json();
-    if (!response.ok || !result.sharePath || !result.managementPath || !result.managementToken) {
-      throw new Error(result.error?.message ?? "Couldn’t create a saved gift.");
-    }
-    return result;
-  }
   async function publish() {
     if (busy || !ready) return;
-    if (!storageAvailable) return finish(standalonePath(gift));
     setBusy(true);
     setError("");
     try {
-      const result = saved ?? await saveGift();
+      const result = saved ?? await saveGift(gift);
       if (photo) {
         setSaved(result);
         await attachPhoto(result, photo.file, Boolean(saved));
       }
-      finish(result.sharePath, result.managementPath, result.gift.publicId);
+      setEntry(rememberSaved(gift, result));
+      setPhoto(null);
+      window.scrollTo({top: 0, behavior: "instant"});
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Couldn’t reach the gift service.");
     } finally {
@@ -186,16 +161,11 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
             <Keepsake gift={gift} photo={image} />
             <button className={s.textLink} onClick={() => setTryOpening(true)}>Try opening the gift</button>
           </>}
-          {!storageAvailable && <small>The gift will be stored in the link. Anyone with it can read it and it can’t be edited or disabled.</small>}
           {photo && <small>Anyone with the gift link or QR code can see your photo.</small>}
-          <button className={s.primary} disabled={busy} onClick={publish}>{busy ? "Wrapping…" : saved ? "Retry photo upload" : "Create link & QR code"}</button>
-          {error && photo ? <div className={s.problem} role="alert">
-            <p>{saved ? "Gift saved, but the photo upload wasn’t confirmed. " : ""}{error}</p>
-            {saved ? <a className={s.secondary} href={saved.managementPath}>Manage saved gift</a> :
-              <p>Photos need a saved gift. Retry or remove the photo to use a standalone link.</p>}
-          </div> : error && <div className={s.problem} role="alert">
-            <p>{error} Try again or put the gift in the link itself. Anyone with that link can read it and it can’t be edited or disabled.</p>
-            <button className={s.secondary} onClick={() => finish(standalonePath(gift))}>Create standalone link & QR</button>
+          <button className={s.primary} disabled={busy} onClick={publish}>{busy ? "Wrapping…" : saved ? "Retry photo upload" : error ? "Try again" : "Create link & QR code"}</button>
+          {error && <div className={s.problem} role="alert">
+            <p>{saved ? "Gift saved. Photo upload incomplete." : error}</p>
+            {saved && <a className={s.secondary} href={saved.managementPath}>Manage saved gift</a>}
           </div>}
         </>}
     </section>

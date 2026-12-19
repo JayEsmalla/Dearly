@@ -2,6 +2,7 @@ import { formats, historyKey, recentGifts, type HistoryEntry, type Present } fro
 import { unpack } from "./arrangement";
 import { readTree } from "./tree-layout";
 import type { PublicGift, PublishGiftInput } from "@/lib/gifts/schema";
+import type { SavedGift } from "./photo-upload";
 
 export function toInput(gift: Present): PublishGiftInput {
   return {
@@ -51,10 +52,19 @@ export function readStandalone(hash: string): Present | null {
   }
 }
 
-export function rememberGift(entry: HistoryEntry) {
+export function rememberSaved(gift: Present, saved: SavedGift, previousUrl?: string): HistoryEntry {
+  const { managementPath, gift: { publicId } } = saved;
+  const entry = {
+    recipientName: gift.recipient,
+    shareUrl: new URL("/g/" + encodeURIComponent(publicId), location.origin).href,
+    managementUrl: new URL(managementPath, location.origin).href,
+    savedAt: new Date().toISOString(), publicId,
+  };
   try {
-    localStorage.setItem(historyKey, JSON.stringify([entry, ...recentGifts().filter(item => item.shareUrl !== entry.shareUrl)].slice(0,50)));
+    localStorage.setItem(historyKey, JSON.stringify([entry, ...recentGifts().filter(item =>
+      item.shareUrl !== entry.shareUrl && item.shareUrl !== previousUrl)].slice(0,50)));
   } catch {
     // A browser that blocks local storage can still share a gift.
   }
+  return entry;
 }

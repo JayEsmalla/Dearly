@@ -82,6 +82,35 @@ const { addPiece, pack, unpack, starters, maxPieces } = loadModule("../app/chris
 const { fromPublished, toInput, readStandalone, standalonePath } = loadModule("../app/christmas/delivery.ts");
 const QRCode = loadModule("qrcode");
 
+test("shortening an old link replaces only its history entry and keeps management private", async t => {
+  const { rememberSaved } = loadModule("../app/christmas/delivery.ts");
+  const { recentGifts } = loadModule("../app/christmas/gifts.ts");
+  const gift = { kind: "letter", sender: "Sam", recipient: "Jo", message: "x".repeat(240), details: { seal: "Gold" } };
+  const origin = "https://example.org";
+  const original = new URL(standalonePath(gift), origin);
+  const other = { recipientName: "Jo", shareUrl: origin + "/g/otherGift123" };
+  let history = JSON.stringify([{ recipientName: "Jo", shareUrl: original.href }, other]);
+  for (const [key, value] of Object.entries({
+    location: { origin },
+    localStorage: { getItem: () => history, setItem: (_, next) => { history = next; } },
+  })) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    });
+  }
+  const publicId = "abcdefghijklmnop";
+  const saved = { gift: { publicId }, managementPath: "/manage/" + publicId + "?token=private" };
+  const entry = rememberSaved(readStandalone(original.hash), saved, original.href);
+  assert.equal(entry.shareUrl, origin + "/g/" + publicId);
+  assert.equal(entry.managementUrl, origin + saved.managementPath);
+  assert.deepEqual(recentGifts(), [entry, other]);
+  assert.deepEqual(readStandalone(original.hash), gift);
+  assert.ok((await QRCode.toBuffer(entry.shareUrl)).length);
+});
+
 test("custom stems and petals keep positions and order within the storage limit", () => {
   const items = [...starters[0].items, { type: 6, x: 8, y: 83 }, { type: 7, x: 91, y: 9 }];
   while (items.length < maxPieces) items.push(addPiece(items, items.length % 8).at(-1));

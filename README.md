@@ -19,7 +19,7 @@ Open the local URL printed by Next.js. Links and QR codes use the current site a
 
 ## Storage and sharing
 
-**Standalone gifts** work without database credentials. The full gift travels in the URL fragment at `/open#…`. Anyone with the link can read, copy, or modify its contents. Keep the entire link intact. These gifts cannot be revoked or updated after sharing. The editor also offers this option when saving fails.
+**Existing standalone gifts** still open at `/open#…`. Senders can use My gifts → Share → Save as a short link to save a copy and generate a new QR code. The original link remains readable and cannot be revoked. New gifts use short links and require an active Supabase project.
 
 **Saved gifts** use Supabase. Copy `.env.example` to `.env.local`, fill in the project keys and access secret, and apply the SQL migrations in `supabase/migrations` in order. Keep server secrets out of the browser. Configure the same environment on the deployed server.
 

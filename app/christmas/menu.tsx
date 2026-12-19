@@ -28,7 +28,8 @@ export function Menu() {
         <button className={s.close} aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         <h2 id="menu-title" className={selected ? "sr-only" : ""}>{gifts ? "My gifts" : "How it works"}</h2>
         {selected ? (
-          <Share entry={selected} onDone={() => setSelected(null)} />
+          <Share key={selected.shareUrl} entry={selected} onDone={() => setSelected(null)}
+            onShortened={entry => { setGifts(recentGifts()); setSelected(entry); }} />
         ) : gifts ? (
           <>
             <p>{gifts.length ? "Gifts made in this browser" : "Gifts you make in this browser will appear here."}</p>

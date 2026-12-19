@@ -45,7 +45,11 @@ export async function POST(request: Request) {
       return json({ error: { code: "gift_service_not_configured", message: "Publishing is not connected yet." } }, 503);
     }
 
-    console.error("Gift publication failed", error);
-    return json({ error: { code: "publish_failed", message: "The gift could not be published. Please try again." } }, 500);
+    const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+    console.error("Gift publication failed", { code, message: error instanceof Error ? error.name : "Database error" });
+    if (error && typeof error === "object" && "message" in error && String(error.message).includes("fetch failed")) {
+      return json({ error: { code: "storage_unavailable", message: "Gift storage is temporarily unavailable." } }, 503);
+    }
+    return json({ error: { code: "publish_failed", message: "Couldn’t save your gift." } }, 500);
   }
 }
