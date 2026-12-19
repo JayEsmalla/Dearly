@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 import type { GiftMediaAsset, GiftMediaType } from "@/lib/gifts/schema";
-import { backgroundAudioLimitBytes, imageUploadLimitBytes, maxGiftImages, voiceMessageLimitBytes } from "@/lib/gifts/media-config";
+import { backgroundAudioLimitBytes, imageSourceLimitBytes, maxGiftImages, voiceMessageLimitBytes } from "@/lib/gifts/media-config";
+import { preparePhoto } from "@/lib/gifts/prepare-photo";
 
 type Props = {
   publicId: string;
@@ -56,7 +57,7 @@ export function GiftMediaManager({ publicId, managementToken, disabled = false, 
   const uploadFiles = async (mediaType: GiftMediaType, files: FileList | null) => {
     if (!files?.length || disabled) return;
     const chosen = Array.from(files);
-    const limit = mediaType === "image" ? imageUploadLimitBytes : mediaType === "background_audio" ? backgroundAudioLimitBytes : voiceMessageLimitBytes;
+    const limit = mediaType === "image" ? imageSourceLimitBytes : mediaType === "background_audio" ? backgroundAudioLimitBytes : voiceMessageLimitBytes;
     if (chosen.some((file) => file.size > limit)) {
       setStatus(`${mediaLabel(mediaType)} files must stay under ${mb(limit)}.`);
       return;
@@ -73,7 +74,9 @@ export function GiftMediaManager({ publicId, managementToken, disabled = false, 
       for (const file of mediaType === "image" ? chosen : chosen.slice(0, 1)) {
         const form = new FormData();
         form.append("mediaType", mediaType);
-        form.append("file", file);
+        if (mediaType === "image") setStatus("Preparing photo…");
+        form.append("file", mediaType === "image" ? await preparePhoto(file) : file);
+        setStatus(`Uploading ${mediaLabel(mediaType).toLowerCase()}…`);
         const response = await fetch(`/api/gifts/${encodeURIComponent(publicId)}/media`, { method: "POST", headers, body: form });
         const result = await response.json() as { error?: { message?: string } };
         if (!response.ok) throw new Error(result.error?.message ?? `${mediaLabel(mediaType)} could not be uploaded.`);
@@ -131,7 +134,7 @@ export function GiftMediaManager({ publicId, managementToken, disabled = false, 
     <section className={`gift-media-manager${compact ? " gift-media-manager--compact" : ""}`} aria-labelledby={`media-title-${publicId}`}>
       <div className="gift-media-heading"><div><span className="mini-label">Private media</span><h3 id={`media-title-${publicId}`}>Photos & audio</h3></div><small>Signed links only · never public storage</small></div>
       <div className="gift-media-upload-grid">
-        <label className={disabled || images.length >= maxGiftImages ? "disabled" : ""}><strong>Add photos</strong><small>{images.length}/{maxGiftImages} · JPG, PNG, WebP · {mb(imageUploadLimitBytes)} max</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={disabled || busy || images.length >= maxGiftImages} onChange={(event) => { void uploadFiles("image", event.currentTarget.files); event.currentTarget.value = ""; }} /></label>
+        <label className={disabled || images.length >= maxGiftImages ? "disabled" : ""}><strong>Add photos</strong><small>{images.length}/{maxGiftImages} · JPG, PNG, WebP · {mb(imageSourceLimitBytes)} max</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={disabled || busy || images.length >= maxGiftImages} onChange={(event) => { void uploadFiles("image", event.currentTarget.files); event.currentTarget.value = ""; }} /></label>
         <label className={disabled ? "disabled" : ""}><strong>{background ? "Replace soundtrack" : "Add soundtrack"}</strong><small>MP3, M4A, OGG, WebM, WAV · {mb(backgroundAudioLimitBytes)} max</small><input type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/webm,audio/wav" disabled={disabled || busy} onChange={(event) => { void uploadFiles("background_audio", event.currentTarget.files); event.currentTarget.value = ""; }} /></label>
         <label className={disabled ? "disabled" : ""}><strong>{voice ? "Replace voice message" : "Add voice message"}</strong><small>Optional · {mb(voiceMessageLimitBytes)} max</small><input type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/webm,audio/wav" disabled={disabled || busy} onChange={(event) => { void uploadFiles("voice", event.currentTarget.files); event.currentTarget.value = ""; }} /></label>
       </div>

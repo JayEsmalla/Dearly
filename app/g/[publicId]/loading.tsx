@@ -1,14 +1,6 @@
+import { Night } from "@/app/christmas/scene";
+import s from "@/app/christmas/christmas.module.css";
+
 export default function GiftLoading() {
-  return (
-    <main className="public-gift-loading" aria-busy="true" aria-live="polite">
-      <span className="public-brand">♥ <i>Dearly</i></span>
-      <div className="gift-loading-card" role="status">
-        <span className="gift-loading-heart" aria-hidden="true">♥</span>
-        <p>Preparing your gift</p>
-        <h1>Something thoughtful is on its way.</h1>
-        <div className="gift-loading-dots" aria-hidden="true"><i /><i /><i /></div>
-        <small>Dearly is getting everything ready for you.</small>
-      </div>
-    </main>
-  );
+  return <Night><main className={s.workspace}><div className={s.paper} role="status">Preparing your gift…</div></main></Night>;
 }

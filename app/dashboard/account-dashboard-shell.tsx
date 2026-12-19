@@ -1,6 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { fromPublished } from "@/app/christmas/delivery";
+import { Keepsake } from "@/app/christmas/reveal";
+import christmas from "@/app/christmas/christmas.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -340,6 +343,7 @@ export default function AccountDashboardShell() {
     router.replace("/");
   };
 
+  const seasonalPreview = previewGift && fromPublished(previewGift);
   if (state !== "signed-in") {
     return (
       <section className="account-dashboard-intro">
@@ -430,7 +434,11 @@ export default function AccountDashboardShell() {
         {editGift.pinProtected && <label className="dashboard-remove-pin"><input type="checkbox" checked={editForm.removePin} onChange={(event) => setEditForm({ ...editForm, removePin: event.target.checked, pin: "" })} /><span>Remove current PIN protection</span></label>}
       </div><GiftMediaManager publicId={editGift.publicId} disabled={editGift.status === "archived" || editGift.status === "disabled"} compact /><div className="dashboard-modal-actions"><button type="button" onClick={() => { setEditGift(null); setEditForm(null); }}>Cancel</button><button className="primary" type="button" onClick={() => void saveEdit()} disabled={busyKey.endsWith(":edit")}>Save changes</button></div></section></div>}
 
-      {previewGift && <div className="dashboard-modal-backdrop dashboard-preview-backdrop"><section className="dashboard-modal dashboard-preview-modal" role="dialog" aria-modal="true" aria-label={`Preview gift for ${previewGift.recipientName}`}><button className="dashboard-modal-close" type="button" onClick={() => setPreviewGift(null)} aria-label="Close preview">×</button><RecipientExperience recipientName={previewGift.recipientName} senderName={previewGift.senderName} occasion={previewGift.occasion} giftType={previewGift.giftType} finalMessage={previewGift.builderData.finalMessage || previewGift.message} preview><GiftFormatExperience gift={previewGift.giftType} recipient={previewGift.recipientName} sender={previewGift.senderName} message={previewGift.message} signature={previewGift.builderData.signature} details={{ ...defaultGiftFormatDetails, ...previewGift.builderData.details }} presentation={previewGift.builderData.presentation} finalMessage={previewGift.builderData.finalMessage} /></RecipientExperience></section></div>}
+      {previewGift && <div className="dashboard-modal-backdrop dashboard-preview-backdrop"><section className="dashboard-modal dashboard-preview-modal" role="dialog" aria-modal="true" aria-label={`Preview gift for ${previewGift.recipientName}`}><button className="dashboard-modal-close" type="button" onClick={() => setPreviewGift(null)} aria-label="Close preview">×</button>
+        {seasonalPreview ? (
+          <div className={christmas.preview}><Keepsake gift={seasonalPreview} /></div>
+        ) : <RecipientExperience recipientName={previewGift.recipientName} senderName={previewGift.senderName} occasion={previewGift.occasion} giftType={previewGift.giftType} finalMessage={previewGift.builderData.finalMessage || previewGift.message} preview><GiftFormatExperience gift={previewGift.giftType} recipient={previewGift.recipientName} sender={previewGift.senderName} message={previewGift.message} signature={previewGift.builderData.signature} details={{ ...defaultGiftFormatDetails, ...previewGift.builderData.details }} presentation={previewGift.builderData.presentation} finalMessage={previewGift.builderData.finalMessage} /></RecipientExperience>}
+      </section></div>}
 
       {qrGift && <div className="dashboard-modal-backdrop"><section className="dashboard-modal dashboard-qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title"><button className="dashboard-modal-close" type="button" onClick={() => setQrGift(null)} aria-label="Close QR code">×</button><span className="mini-label">Recipient QR</span><h2 id="qr-title">For {qrGift.recipientName}</h2>{qrDataUrl ? <Image unoptimized src={qrDataUrl} width={240} height={240} alt={`QR code for ${qrGift.recipientName}'s gift`} /> : <p>Generating QR code…</p>}<small>Scanning opens the recipient gift link.</small></section></div>}
 

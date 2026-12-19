@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/figtree/wght.css";
 import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import "./globals.css";
 import "./mobile-first.css";
 
 export const metadata: Metadata = {
-  title: "Dearly — Thoughtful digital gifts",
+  title: "Dearly — Digital Christmas gifts",
   description:
-    "Create thoughtful digital gifts that feel as meaningful to open as they were to make.",
+    "Arrange a Christmas bouquet, write a letter, or decorate a tree and share your digital gift by link or QR code.",
 };
 
 export default function RootLayout({

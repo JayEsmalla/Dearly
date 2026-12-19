@@ -1,6 +1,8 @@
 export const giftMediaBucket = "gift-media";
 export const maxGiftImages = 3;
-export const imageUploadLimitBytes = 8 * 1024 * 1024;
+export const imageSourceLimitBytes = 20 * 1024 * 1024;
+// Leave room for multipart headers under Vercel's default request limit.
+export const imageUploadLimitBytes = 4 * 1024 * 1024;
 export const backgroundAudioLimitBytes = 15 * 1024 * 1024;
 export const voiceMessageLimitBytes = 20 * 1024 * 1024;
 export const mediaSignedUrlLifetimeSeconds = 60 * 60;

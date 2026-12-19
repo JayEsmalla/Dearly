@@ -4,6 +4,9 @@ import { RecipientExperience } from "@/app/ui/recipient-experience";
 import { defaultGiftFormatDetails, GiftFormatExperience } from "@/app/create/personalize/gift-format-experience";
 import type { GiftMediaAsset, PublicGift } from "@/lib/gifts/schema";
 import type { GiftPhoto } from "@/app/create/personalize/builder-config";
+import { fromPublished } from "@/app/christmas/delivery";
+import { Reveal } from "@/app/christmas/reveal";
+import { GiftPhotoFrame } from "@/app/christmas/photo";
 
 const themeColors = {
   rose: { color: "#d96f68", paper: "#fffaf5" },
@@ -34,6 +37,16 @@ export default function RecipientGift({ gift, media }: { gift: PublicGift; media
   }));
   const backgroundAudio = media.find((item) => item.mediaType === "background_audio");
   const voiceMessage = media.find((item) => item.mediaType === "voice");
+  const christmas = fromPublished(gift);
+  if (christmas) {
+    const featured = christmas.kind === "jar" ? undefined : photos[0];
+    return <Reveal gift={christmas} publicId={gift.publicId}
+      photo={featured && { src: featured.dataUrl, alt: featured.name }}>
+      {photos.slice(featured ? 1 : 0).map(photo => <GiftPhotoFrame key={photo.id} src={photo.dataUrl} alt={photo.caption || "Gift photo"} />)}
+      <AudioGiftMedia media={backgroundAudio} label="Gift soundtrack" />
+      <AudioGiftMedia media={voiceMessage} label={`Voice message from ${gift.senderName}`} />
+    </Reveal>;
+  }
 
   return (
     <main className="public-gift-page" style={style}>
