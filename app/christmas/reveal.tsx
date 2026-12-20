@@ -1,5 +1,6 @@
 "use client";
 
+export { GiftPhotoFrame } from "./photo";
 import Link from "next/link";
 import { useState } from "react";
 import { PhotoDetail, type GiftImage } from "./photo";
@@ -39,16 +40,15 @@ export function Keepsake({ gift, photo, firstWish = 0 }: { gift: Present; photo?
 
 const actions = { tree: "Light up the tree", letter: "Break the seal", bouquet: "Untie the ribbon", jar: "Open your gift" };
 
-type RevealProps = { gift: Present; photo?: GiftImage; publicId?: string; children?: React.ReactNode };
+type RevealProps = { gift: Present; photo?: GiftImage; children?: React.ReactNode };
 
-export function Opening({ gift, publicId, photo, children }: RevealProps) {
+export function Opening({ gift, photo, children }: RevealProps) {
   const [stage,setStage] = useState<"closed"|"opening"|"open">("closed");
   const [firstWish, setFirstWish] = useState(0);
   function unwrap() {
     if (stage !== "closed") return;
     setStage("opening");
     window.setTimeout(() => setStage("open"), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
-    if (publicId) void fetch(`/api/gifts/${encodeURIComponent(publicId)}/open`, { method: "POST", keepalive: true }).catch(() => undefined);
   }
   const {kind,details} = gift;
   if (stage === "open") return <><Keepsake gift={gift} photo={photo} firstWish={firstWish} />{children}</>;
@@ -65,12 +65,12 @@ export function Opening({ gift, publicId, photo, children }: RevealProps) {
   </div>;
 }
 
-export function Reveal({ gift, publicId, photo, children }: RevealProps) {
+export function Reveal({ gift, photo, children }: RevealProps) {
   return <Night>
     <Header simple />
     <main className={s.workspace}>
       <article className={s.paper} aria-live="polite">
-        <Opening gift={gift} photo={photo} publicId={publicId}>
+        <Opening gift={gift} photo={photo}>
           {children}
           <Link href="/" className={s.textLink}>Make a Christmas gift</Link>
         </Opening>

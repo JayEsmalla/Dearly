@@ -1,7 +1,6 @@
 export type SavedGift = {
   gift: { publicId: string };
   sharePath: string;
-  managementPath: string;
   managementToken: string;
 };
 

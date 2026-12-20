@@ -176,13 +176,33 @@
   padding: 16px 16px max(12svh,90px,10vw);
   text-align: center;
 }
-.back { font-weight: 650; padding: 8px 18px; border-radius: 30px; font-size: 14px; }
-.back:hover { color: var(--honey); }
+.back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: -10px auto 16px 0;
+  min-height: 40px;
+  color: var(--pine);
+  font-weight: 650;
+  font-size: 15px;
+}
+.back:hover { color: var(--berry); text-decoration: underline; text-underline-offset: 4px; }
+.design { display: grid; gap: 20px; min-width: 0; }
+.design .board { width: min(100%, 335px); }
+.design .envelope { width: min(78%, 280px); }
+@media(min-width:791px) {
+  .design { padding-right: 7%; border-right: 1px dashed #d8b88c; }
+}
+@media(max-width:790px) {
+  .design { gap: 14px; }
+  .design .envelope { width: 155px; }
+  .design .board:not(:has(.polaroid)) { width: 180px; }
+}
 @media(max-width:730px) {
   .workspace { padding-bottom: 30vw; }
 }
 .paper { width: min(100%, 500px); padding: 38px; overflow-wrap: anywhere; }
-.wide { width: min(100%, 862px); }
+.wide { width: min(100%, 1000px); }
 .paper .primary, .paper .secondary { margin: 20px auto 0; }
 .paper > .primary { min-width: 220px; }
 .paper p { line-height: 1.45; }
@@ -252,7 +272,7 @@
 .share img { margin: 0 auto 8px; border-radius: 8px; }
 .share .actions > * { margin: 12px 0; padding-inline: 10px; }
 .share input { text-overflow: ellipsis; }
-.florist { display: grid; grid-template-columns: 1fr .94fr; align-items: center; gap: 32px; }
+.florist { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 32px; }
 .florist p { margin-top: 6px; color: #516358; font-size: 15px; }
 .board { position: relative; margin: 10px auto; aspect-ratio: 1; user-select: none; isolation: isolate; }
 .stems { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -365,7 +385,7 @@
 .illustration .miniTree img {width:100%;height:auto;filter:none}
 @media(max-width:730px){.miniTree {width:29cqw}}
 @media(prefers-reduced-motion:no-preference){
-  .form .envelope span img {animation:swing .4s ease-out;}
+  .design .envelope span img {animation:swing .4s ease-out;}
   .keepsake[data-kind=letter] > img {animation:arrive .45s ease-out;}
   .board > button:focus-visible img {animation:wiggle .36s ease;}
 }
@@ -382,7 +402,6 @@
 @media(max-width:790px) {
   .florist .tree {width:min(100%,235px)}
   .florist .form {margin-top:20px;gap:10px}
-  .florist .form h1 {display:none}
   .choices button {min-height:44px}
 }
 
@@ -435,7 +454,7 @@
 .tree[data-editor=true] .tiny:focus-visible {outline:2px solid white}
 
 /* Keep the stitching on the raised controls, leaving small tools uncluttered. */
-.primary, .arrow, .secondary, .menu > button:nth-child(2), .back, .choices button[aria-pressed=true] {
+.primary, .arrow, .secondary, .menu > button:nth-child(2), .choices button[aria-pressed=true] {
   position: relative;
   font-weight: 720;
   background: var(--felt) var(--dye, #bd3240);
@@ -443,7 +462,7 @@
               0 3px var(--edge, #902234), 0 6px 8px #401a1826;
   border: 0;
 }
-:is(.primary, .arrow, .secondary, .menu > button:nth-child(2), .back, .choices button[aria-pressed=true])::before {
+:is(.primary, .arrow, .secondary, .menu > button:nth-child(2), .choices button[aria-pressed=true])::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -451,7 +470,7 @@
   border: 1.5px dashed var(--stitch, #ffdfc6db);
   pointer-events: none;
 }
-.back, .choices button[aria-pressed=true], .card:last-child .arrow {
+.choices button[aria-pressed=true], .card:last-child .arrow {
   --dye: #28654f;
   --edge: #174535;
   --stitch: #c0dfc4;

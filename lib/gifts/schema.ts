@@ -42,21 +42,6 @@ export const publishGiftInputSchema = z.object({
   if (opensAt !== null && expiresAt !== null && opensAt >= expiresAt) context.addIssue({ code: "custom", path: ["expiresAt"], message: "Expiration must be after the scheduled opening." });
 });
 
-export const manageGiftUpdateSchema = z.object({
-  recipientName: z.string().trim().min(1).max(80),
-  senderName: z.string().trim().min(1).max(80),
-  message: z.string().trim().min(1).max(240),
-  theme: giftThemeSchema,
-  builderData: publishedBuilderDataSchema.optional(),
-  pin: z.union([giftPinSchema, z.null()]).optional(),
-  opensAt: optionalDateTimeSchema,
-  expiresAt: optionalDateTimeSchema,
-}).superRefine((value, context) => {
-  const opensAt = value.opensAt ? new Date(value.opensAt).getTime() : null;
-  const expiresAt = value.expiresAt ? new Date(value.expiresAt).getTime() : null;
-  if (opensAt !== null && expiresAt !== null && opensAt >= expiresAt) context.addIssue({ code: "custom", path: ["expiresAt"], message: "Expiration must be after the scheduled opening." });
-});
-
 export const publicGiftSchema = z.object({
   publicId: z.string().min(10).max(24),
   occasion: z.string(),
@@ -69,33 +54,6 @@ export const publicGiftSchema = z.object({
   opensAt: z.string().nullable(),
   expiresAt: z.string().nullable(),
   publishedAt: z.string().nullable(),
-});
-
-export const recipientReactionSchema = z.enum(["This made me smile.", "I love this.", "This is so thoughtful.", "You made my day."]);
-export const recipientResponseInputSchema = z.object({
-  reaction: recipientReactionSchema.nullable().optional(),
-  reply: z.string().trim().max(500).nullable().optional(),
-}).refine((value) => value.reaction !== undefined || value.reply !== undefined, { message: "A reaction or reply is required." });
-export const recipientResponseSchema = z.object({
-  reaction: recipientReactionSchema.nullable(),
-  reply: z.string().nullable(),
-  updatedAt: z.string(),
-});
-
-export const managedGiftSchema = publicGiftSchema.extend({
-  status: giftStatusSchema,
-  updatedAt: z.string(),
-  ownerId: z.string().uuid().nullable(),
-  pinProtected: z.boolean(),
-});
-
-export const dashboardGiftSchema = publicGiftSchema.extend({
-  status: giftStatusSchema,
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  openedAt: z.string().nullable(),
-  pinProtected: z.boolean(),
-  response: recipientResponseSchema.nullable(),
 });
 
 export const giftMediaAssetSchema = z.object({
@@ -111,29 +69,7 @@ export const giftMediaAssetSchema = z.object({
   sortOrder: z.number().int().nonnegative(),
 });
 
-export const savedGiftTemplateSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string().min(1).max(80),
-  occasion: z.string().nullable(),
-  giftType: z.string(),
-  theme: giftThemeSchema,
-  builderData: publishedBuilderDataSchema,
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
-
-export const saveGiftTemplateInputSchema = z.object({
-  sourcePublicId: z.string().min(10).max(24),
-  name: z.string().trim().min(1).max(80),
-});
-
 export type GiftMediaType = z.infer<typeof giftMediaTypeSchema>;
 export type GiftMediaAsset = z.infer<typeof giftMediaAssetSchema>;
-export type DashboardGift = z.infer<typeof dashboardGiftSchema>;
-export type SavedGiftTemplate = z.infer<typeof savedGiftTemplateSchema>;
-export type RecipientResponseInput = z.infer<typeof recipientResponseInputSchema>;
-export type RecipientResponse = z.infer<typeof recipientResponseSchema>;
 export type PublishGiftInput = z.infer<typeof publishGiftInputSchema>;
-export type ManageGiftUpdate = z.infer<typeof manageGiftUpdateSchema>;
 export type PublicGift = z.infer<typeof publicGiftSchema>;
-export type ManagedGift = z.infer<typeof managedGiftSchema>;

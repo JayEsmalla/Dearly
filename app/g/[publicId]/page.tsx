@@ -8,7 +8,8 @@ import type { GiftMediaAsset } from "@/lib/gifts/schema";
 import { SupabaseNotConfiguredError } from "@/lib/supabase/server";
 import PinUnlock from "./pin-unlock";
 import ScheduledGift from "./scheduled-gift";
-import RecipientGift from "./recipient-gift";
+import { fromPublished } from "@/app/christmas/delivery";
+import { Reveal, GiftPhotoFrame } from "@/app/christmas/reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,8 @@ export default async function GiftPage({ params }: GiftPageProps) {
   }
 
   if (!gift || !accessPolicy) notFound();
+  const present = fromPublished(gift);
+  if (!present) notFound();
 
   const availability = getGiftAvailability(gift);
   if (availability.state === "expired") {
@@ -74,5 +77,9 @@ export default async function GiftPage({ params }: GiftPageProps) {
     console.error("Recipient gift media could not be loaded", error);
   }
 
-  return <RecipientGift gift={gift} media={media} />;
+  const photos = media.filter(item => item.mediaType === "image");
+  const featured = present.kind === "jar" ? undefined : photos.shift();
+  return <Reveal gift={present} photo={featured && { src: featured.url, alt: featured.caption || "Gift photo" }}>
+    {photos.map(photo => <GiftPhotoFrame key={photo.id} src={photo.url} alt={photo.caption || "Gift photo"} />)}
+  </Reveal>;
 }

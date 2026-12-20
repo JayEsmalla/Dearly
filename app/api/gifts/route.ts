@@ -1,4 +1,4 @@
-import { getRequestUser } from "@/lib/auth/server";
+import { formats } from "@/app/christmas/gifts";
 import { publishGift } from "@/lib/gifts/repository";
 import { publishGiftInputSchema } from "@/lib/gifts/schema";
 import { SupabaseNotConfiguredError } from "@/lib/supabase/server";
@@ -31,13 +31,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const auth = await getRequestUser(request);
-    if (auth.state === "invalid") return json({ error: { code: "invalid_session", message: "Please sign in again before publishing." } }, 401);
-    const { gift, managementToken } = await publishGift(parsed.data, auth.user?.id ?? null);
+    const input = parsed.data;
+    if (input.occasion !== "Christmas" || input.builderData?.details.edition !== "christmas-1" ||
+        !formats.some(format => format.type === input.giftType) || input.pin || input.opensAt || input.expiresAt) {
+      return json({ error: { code: "invalid_gift", message: "Choose a Christmas bouquet, letter or tree." } }, 422);
+    }
+    const { gift, managementToken } = await publishGift(input);
     return json({
       gift,
       sharePath: `/g/${gift.publicId}`,
-      managementPath: `/manage/${gift.publicId}?token=${encodeURIComponent(managementToken)}`,
       managementToken,
     }, 201);
   } catch (error) {

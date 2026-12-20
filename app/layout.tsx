@@ -3,7 +3,6 @@ import "@fontsource-variable/figtree/wght.css";
 import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "./globals.css";
-import "./mobile-first.css";
 
 export const metadata: Metadata = {
   title: "Dearly — Digital Christmas gifts",

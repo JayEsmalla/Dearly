@@ -8,5 +8,5 @@ export default async function CreatePage({ searchParams }: { searchParams: Promi
   const format = formats.find(item => item.id === gift || item.type === gift);
   if (!format) redirect("/");
   const storageAvailable = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
-  return <Night><Header /><GiftEditor key={format.id} kind={format.id} storageAvailable={storageAvailable} /></Night>;
+  return <Night><Header simple /><GiftEditor key={format.id} kind={format.id} storageAvailable={storageAvailable} /></Night>;
 }

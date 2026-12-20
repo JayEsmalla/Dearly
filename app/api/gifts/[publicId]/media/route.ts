@@ -38,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
     const parsedType = giftMediaTypeSchema.safeParse(form.get("mediaType"));
     const file = form.get("file");
     const caption = typeof form.get("caption") === "string" ? String(form.get("caption")) : null;
-    if (!parsedType.success || !(file instanceof File)) return json({ error: { code: "invalid_media", message: "Choose a supported media file." } }, 422);
+    if (!parsedType.success || parsedType.data !== "image" || !(file instanceof File)) return json({ error: { code: "invalid_media", message: "Choose a supported media file." } }, 422);
     const media = await uploadGiftMedia(target.id, parsedType.data, file, caption);
     return json({ media }, 201);
   } catch (error) {

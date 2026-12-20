@@ -6,40 +6,82 @@ import { AdjustPhoto, PhotoPicker, type GiftAttachment } from "@/app/christmas/p
 import { centered, type PhotoLayout, type Point } from "@/app/christmas/photo-layout";
 import { attachPhoto, type SavedGift } from "@/app/christmas/photo-upload";
 import { saveGift } from "@/app/christmas/publish";
-import { rememberSaved } from "@/app/christmas/delivery";
+import { readDraft, saveDraft, removeDraft, type Draft } from "@/app/christmas/drafts";
+import { shareEntry } from "@/app/christmas/delivery";
 import { Bouquet, Florist } from "@/app/christmas/bouquet";
 import { pack, starters } from "@/app/christmas/arrangement";
 import { reserveWishes, startingTree } from "@/app/christmas/tree-layout";
-import { formats, type HistoryEntry, type Kind, type Present } from "@/app/christmas/gifts";
+import { formats, type ShareEntry, type Kind, type Present } from "@/app/christmas/gifts";
 import { Keepsake, Opening } from "@/app/christmas/reveal";
 import { Share } from "@/app/christmas/share";
 import { Choice, Envelope, Tree } from "@/app/christmas/decorations";
 import s from "@/app/christmas/christmas.module.css";
 
-export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; storageAvailable: boolean }) {
-  const [step, setStep] = useState<"arrange" | "write" | "preview">(kind === "bouquet" ? "arrange" : "write");
-  const [items, setItems] = useState(starters[0].items);
-  const [sender, setSender] = useState("");
-  const [recipient, setRecipient] = useState("");
-  const [message, setMessage] = useState("");
-  const [extra, setExtra] = useState<string[]>([]);
-  const [trees, setTrees] = useState([startingTree]);
+type EditorProps = { kind: Kind; storageAvailable: boolean };
+
+export default function GiftEditor(props: EditorProps) {
+  const [initial, setInitial] = useState<Draft | null>();
+  const [warning, setWarning] = useState(false);
+  useEffect(() => {
+    let active = true;
+    readDraft(props.kind).then(draft => {
+      if (active) setInitial(draft ?? null);
+    }).catch(() => {
+      if (active) { setWarning(true); setInitial(null); }
+    });
+    return () => { active = false; };
+  }, [props.kind]);
+  if (initial === undefined) return <main className={s.workspace}>Preparing your gift…</main>;
+  return <Editor {...props} initial={initial} warning={warning} />;
+}
+
+function Editor({ kind, storageAvailable, initial, warning }: EditorProps & { initial: Draft | null; warning: boolean }) {
+  const [failed, setFailed] = useState(warning);
+  const [step, setStep] = useState<"arrange" | "write" | "preview">(initial?.step ?? (kind === "bouquet" ? "arrange" : "write"));
+  const [items, setItems] = useState(initial?.items ?? starters[0].items);
+  const [sender, setSender] = useState(initial?.sender ?? "");
+  const [recipient, setRecipient] = useState(initial?.recipient ?? "");
+  const [message, setMessage] = useState(initial?.message ?? "");
+  const [extra, setExtra] = useState<string[]>(initial?.extra ?? []);
+  const [trees, setTrees] = useState([initial?.tree ?? startingTree]);
   const tree = trees[trees.length-1];
   const ornaments = tree.slice(0,3).map(item=>item.type).join("");
-  const [wrap, setWrap] = useState("Kraft");
-  const [ribbon, setRibbon] = useState("Red");
-  const [seal, setSeal] = useState("Gold");
+  const [wrap, setWrap] = useState(initial?.wrap ?? "Kraft");
+  const [ribbon, setRibbon] = useState(initial?.ribbon ?? "Red");
+  const [seal, setSeal] = useState(initial?.seal ?? "Gold");
   const [tryOpening, setTryOpening] = useState(false);
   const colors = ["Red", "Gold", "Pine"];
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [entry, setEntry] = useState<HistoryEntry | null>(null);
+  const [entry, setEntry] = useState<ShareEntry | null>(null);
+  const [changedPhoto, setChangedPhoto] = useState(false);
   const [photo, setPhoto] = useState<GiftAttachment | null>(null);
   const [preparing, setPreparing] = useState(false);
-  const [layout, setLayout] = useState<PhotoLayout>({ crop: centered });
+  const [layout, setLayout] = useState<PhotoLayout>(initial?.layout ?? { crop: centered });
   const [adjusting, setAdjusting] = useState(false);
   const [saved, setSaved] = useState<SavedGift | null>(null);
+  useEffect(() => {
+    if (!initial?.file) return;
+    const file = initial.file;
+    const url = URL.createObjectURL(file);
+    // Restore the browser-local file after mounting, never during server rendering.
+    let active = true;
+    queueMicrotask(() => { if (active) setPhoto({ file, url }); });
+    return () => { active = false; URL.revokeObjectURL(url); };
+  }, [initial]);
+
+  useEffect(() => {
+    if (entry || warning || (initial?.file && !photo && !changedPhoto)) return;
+    if (!initial && !sender && !recipient && !message && !extra.length && !photo &&
+        items === starters[0].items && tree === startingTree && wrap === "Kraft" &&
+        ribbon === "Red" && seal === "Gold" && step !== "preview") return;
+    saveDraft(kind, {
+      step: step === "preview" ? "write" : step, sender, recipient, message, extra,
+      items, tree, wrap, ribbon, seal, layout, file: photo?.file,
+    }).catch(() => setFailed(true));
+  }, [kind, step, sender, recipient, message, extra, items, tree, wrap, ribbon, seal, layout, photo, entry, initial, warning, changedPhoto]);
+
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.url);
   }, [photo]);
@@ -81,7 +123,8 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
         setSaved(result);
         await attachPhoto(result, photo.file, Boolean(saved));
       }
-      setEntry(rememberSaved(gift, result));
+      setEntry(shareEntry(gift, result, location.origin));
+      removeDraft(kind).catch(() => setFailed(true));
       setPhoto(null);
       window.scrollTo({top: 0, behavior: "instant"});
     } catch (cause) {
@@ -99,17 +142,18 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
       if (crop) setLayout(old => ({ ...old, crop }));
       setAdjusting(false);
     }} />}
-    {!entry && !saved && (step === "preview" || (step === "write" && kind === "bouquet") ?
+    <section className={`${s.paper} ${!entry && step !== "preview" ? s.wide : ""}`}>
+      {!entry && !saved && (step === "preview" || (step === "write" && kind === "bouquet") ?
       <button disabled={busy || preparing} className={s.back} onClick={() => next(step === "preview" ? "write" : "arrange")}>← {step === "preview" ? "Edit gift" : "Edit bouquet"}</button> :
       <Link className={s.back} href="/">← All gifts</Link>)}
-    <section className={`${s.paper} ${!entry && (step === "arrange" || (kind === "tree" && step === "write")) ? s.wide : ""}`}>
+      {failed && <p role="status">{entry ? "Check My drafts for a remaining copy." : "Draft storage unavailable. Keep this tab open."}</p>}
       {entry ? <Share entry={entry} /> : step === "arrange" ? <>
         <Florist items={items} onChange={setItems} />
         {!hasFlower && <p role="status">Add at least one flower to continue.</p>}
         <button className={s.primary} disabled={!hasFlower} onClick={() => next("write")}>Add a note →</button>
       </> : step === "write" ?
-        <form className={kind === "tree" ? s.florist : undefined} onSubmit={preview}>
-          {kind === "tree" && <div>
+        <form className={s.florist} onSubmit={preview}>
+          {kind === "tree" ? <div>
             <h1>Decorate your tree</h1>
             <p>Drag decorations onto the tree or tap to add.</p>
             {frameControls}
@@ -118,8 +162,7 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
               undo: ()=>setTrees(old=>old.slice(0,-1)), canUndo: trees.length>1
             }} />
             <p>Drag to move. Tap a small decoration to remove it or a large one to change its design.</p>
-          </div>}
-          <div className={s.form}>
+          </div> : <div className={s.design}>
           {kind === "bouquet" && <>
             <Bouquet photo={editable} items={items} ribbon={ribbon} wrap={wrap} />
             {frameControls}
@@ -130,6 +173,8 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
             <Envelope seal={seal} />
             <Choice label="Seal" options={colors} value={seal} change={setSeal} />
           </>}
+          </div>}
+          <div className={s.form}>
           <h1>{kind === "bouquet" ? "Add a note" : kind === "tree" ? "Christmas wishes" : formats.find(item => item.id === kind)?.name}</h1>
           <div className={s.names}>
             <label>To<input placeholder="Their name" maxLength={40} value={recipient} onChange={e => setRecipient(e.target.value)} required /></label>
@@ -149,6 +194,7 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
               <textarea placeholder="This Christmas, I want you to know…" rows={kind === "letter" ? 6 : 4} value={message} maxLength={240} onChange={e => setMessage(e.target.value)} required />
             </label>}
           {storageAvailable ? <PhotoPicker photo={photo} preparing={preparing} setPreparing={setPreparing} change={next => {
+            setChangedPhoto(true);
             setPhoto(next);
             setLayout(old => next ? { position: old.position, crop: centered } : { crop: centered });
             if (next && kind !== "letter") window.scrollTo({ top: 0, behavior: "instant" });
@@ -165,7 +211,6 @@ export default function GiftEditor({ kind, storageAvailable }: { kind: Kind; sto
           <button className={s.primary} disabled={busy} onClick={publish}>{busy ? "Wrapping…" : saved ? "Retry photo upload" : error ? "Try again" : "Create link & QR code"}</button>
           {error && <div className={s.problem} role="alert">
             <p>{saved ? "Gift saved. Photo upload incomplete." : error}</p>
-            {saved && <a className={s.secondary} href={saved.managementPath}>Manage saved gift</a>}
           </div>}
         </>}
     </section>

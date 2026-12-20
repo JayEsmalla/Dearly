@@ -3,7 +3,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { fileTypeFromBuffer } from "file-type";
 import sharp from "sharp";
-import { getRequestUser } from "@/lib/auth/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { authorizeGiftMedia } from "./repository";
@@ -66,10 +65,7 @@ async function toGiftMediaAsset(row: MediaRow, expiresInSeconds = mediaSignedUrl
 
 export async function authorizeGiftMediaRequest(request: Request, publicId: string) {
   const managementToken = request.headers.get("x-management-token")?.trim() ?? null;
-  const auth = await getRequestUser(request);
-  const ownerId = auth.state === "authenticated" ? auth.user.id : null;
-  if (!managementToken && auth.state === "invalid") return null;
-  return authorizeGiftMedia(publicId, managementToken, ownerId);
+  return managementToken ? authorizeGiftMedia(publicId, managementToken) : null;
 }
 
 export async function listGiftMedia(giftId: string, expiresInSeconds = mediaSignedUrlLifetimeSeconds) {
