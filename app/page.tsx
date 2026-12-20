@@ -1,3 +1,4 @@
+import { LinkArrow } from "./christmas/link-arrow";
 import Link from "next/link";
 import { Art, Header, Night, Spark } from "./christmas/scene";
 import { formats } from "./christmas/gifts";
@@ -28,9 +29,7 @@ export default function Home() {
                 <h2>{name}</h2>
                 <p>{description}</p>
               </div>
-              <span className={s.arrow} aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
-              </span>
+              <LinkArrow />
             </Link>
           ))}
         </nav>

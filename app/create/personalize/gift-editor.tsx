@@ -1,5 +1,7 @@
 "use client";
 
+import { Busy } from "@/app/christmas/busy";
+import { LoadingCard } from "@/app/christmas/scene";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { AdjustPhoto, PhotoPicker, type GiftAttachment } from "@/app/christmas/photo";
@@ -35,7 +37,7 @@ export default function GiftEditor(props: EditorProps) {
     });
     return () => { active = false; };
   }, [props.kind]);
-  if (initial === undefined) return <main className={s.workspace}>Preparing your gift…</main>;
+  if (initial === undefined) return <LoadingCard label="Preparing your workspace" />;
   return <Editor {...props} initial={initial} warning={warning} />;
 }
 
@@ -63,7 +65,8 @@ function Editor({ kind, storageAvailable, initial, warning }: EditorProps & { in
   const [tryOpening, setTryOpening] = useState(false);
   const colors = ["Red", "Gold", "Pine"];
 
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const busy = !!progress;
   const [error, setError] = useState("");
   const [entry, setEntry] = useState<ShareEntry | null>(null);
   const [changedPhoto, setChangedPhoto] = useState(false);
@@ -127,11 +130,12 @@ function Editor({ kind, storageAvailable, initial, warning }: EditorProps & { in
   }
   async function publish() {
     if (busy || !ready) return;
-    setBusy(true);
+    setProgress("Saving your gift");
     setError("");
     try {
       const result = saved ?? await saveGift(gift);
       if (photo) {
+        setProgress("Attaching your photo");
         setSaved(result);
         await attachPhoto(result, photo.file, Boolean(saved));
       }
@@ -142,7 +146,7 @@ function Editor({ kind, storageAvailable, initial, warning }: EditorProps & { in
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Couldn’t reach the gift service.");
     } finally {
-      setBusy(false);
+      setProgress("");
     }
   }
   function preview(event: FormEvent) {
@@ -233,11 +237,11 @@ function Editor({ kind, storageAvailable, initial, warning }: EditorProps & { in
           {tryOpening ? <Opening gift={gift} photo={image} /> : <>
             {kind==="letter" ? <FoldLetter gift={gift} change={setSeal} sealed={sealed} seal={()=>setSealed(true)}/> : <Keepsake gift={gift} photo={image} />}
             {(kind!=="letter" || sealed) &&
-            <button className={s.textLink} onClick={() => setTryOpening(true)}>Try opening the gift</button>}
+            <button className={s.textLink} disabled={busy} onClick={() => setTryOpening(true)}>Try opening the gift</button>}
           </>}
           {(kind!=="letter" || sealed) && <>
           {photo && <small>Anyone with the gift link or QR code can see your photo.</small>}
-          <button className={s.primary} disabled={busy} onClick={publish}>{busy ? "Wrapping…" : saved ? "Retry photo upload" : error ? "Try again" : "Create link & QR code"}</button>
+          <button className={s.primary} disabled={busy} aria-busy={busy} onClick={publish}>{busy ? <Busy label={progress}/> : saved ? "Retry photo upload" : error ? "Try again" : "Create link & QR code"}</button>
           {error && <div className={s.problem} role="alert">
             <p>{saved ? "Gift saved. Photo upload incomplete." : error}</p>
           </div>}

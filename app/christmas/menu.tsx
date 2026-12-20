@@ -1,5 +1,6 @@
 "use client";
 
+import { Busy } from "./busy";
 import Link from "next/link";
 import { useState, useRef } from "react";
 import { formats, type Kind } from "./gifts";
@@ -8,25 +9,39 @@ import s from "./christmas.module.css";
 
 export function Menu() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const request = useRef(0);
+  const [loading,setLoading] = useState(false);
+  const [deleting,setDeleting] = useState(false);
   const [keys, setKeys] = useState<IDBValidKey[] | null>(null);
   const [error, setError] = useState("");
   const [discard, setDiscard] = useState<Kind | null>(null);
   async function show(drafts: boolean) {
+    const current = ++request.current;
+    setLoading(drafts);
     setDiscard(null);
     setError("");
     setKeys(drafts ? [] : null);
     dialog.current?.showModal();
     if (drafts) {
-      try { setKeys(await listDrafts()); }
-      catch { setError("Draft storage isn’t available here."); }
+      try {
+        const result = await listDrafts();
+        if (current === request.current) setKeys(result);
+      } catch {
+        if (current === request.current) setError("Draft storage isn’t available here.");
+      } finally {
+        if (current === request.current) setLoading(false);
+      }
     }
   }
   async function erase(kind: Kind) {
+    setDeleting(true);
+    setError("");
     try {
       await removeDraft(kind);
       setKeys(old => old?.filter(key => key !== kind) ?? null);
       setDiscard(null);
     } catch { setError("Couldn’t delete this draft."); }
+    finally { setDeleting(false); }
   }
   return (
     <nav className={s.menu}>
@@ -42,12 +57,12 @@ export function Menu() {
         <h2 id="menu-title">{keys ? "My drafts" : "How it works"}</h2>
         {keys ? (
           <>
-            <p>{error || (keys.length ? "Saved only in this browser until you publish." : "Start a gift and your draft will appear here on this device.")}</p>
+            <p>{loading ? <Busy label="Finding drafts" /> : error || (keys.length ? "Saved only in this browser until you publish." : "Start a gift and your draft will appear here on this device.")}</p>
             {formats.filter(item => keys.includes(item.id)).map(({ id, name }) => (
               <div key={id} className={s.history}>
                 {discard === id ? <>
-                  <button onClick={() => setDiscard(null)}>Cancel</button>
-                  <button onClick={() => erase(id)}>Delete {name}?</button>
+                  <button disabled={deleting} onClick={() => setDiscard(null)}>Cancel</button>
+                  <button disabled={deleting} onClick={() => erase(id)}>{deleting ? <Busy label="Deleting"/> : "Delete "+name+"?"}</button>
                 </> : <>
                   <Link href={"/create?gift=" + id} onClick={() => dialog.current?.close()}>{name} →</Link>
                   <button onClick={() => setDiscard(id)}>Delete</button>

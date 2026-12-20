@@ -1,3 +1,4 @@
+import { Busy } from "./busy";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 import { centered, framePosition, panPhoto, type Crop, type PhotoLayout, type Point } from "./photo-layout";
@@ -173,7 +174,7 @@ export function PhotoPicker({ photo, change, preparing, setPreparing }: {
     {photo && <Image src={photo.url} alt="Selected gift photo" width={54} height={54} unoptimized
       onError={() => { change(null); setError("This photo couldn’t be opened. Choose another one."); }} />}
     <button type="button" disabled={preparing} aria-live="polite" onClick={() => input.current?.click()}>
-      {preparing ? "Preparing photo…" : photo ? "Change photo" : "+ Add a photo"}
+      {preparing ? <Busy label="Preparing photo"/> : photo ? "Change photo" : "+ Add a photo"}
     </button>
     {photo ? <button type="button" disabled={preparing} onClick={() => { setError(""); change(null); }}>Remove</button> : <span>Optional</span>}
     {error && <span role="alert">{error}</span>}

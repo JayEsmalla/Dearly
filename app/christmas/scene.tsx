@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Busy } from "./busy";
 import { Menu } from "./menu";
 import s from "./christmas.module.css";
 
@@ -32,4 +33,17 @@ export function Header({ simple = false }: { simple?: boolean }) {
       {!simple && <Menu />}
     </header>
   );
+}
+
+export function LoadingCard({ label }: { label: string }) {
+  return <main className={s.workspace}>
+    <div className={`${s.paper} ${s.loadingCard}`}>
+      <div aria-hidden="true"><Spark /><Art name="felt-0" /><Spark /></div>
+      <Busy label={label} />
+    </div>
+  </main>;
+}
+
+export function LoadingScene({ label }: { label: string }) {
+  return <Night><Header simple /><LoadingCard label={label} /></Night>;
 }

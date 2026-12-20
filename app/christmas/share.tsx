@@ -1,5 +1,6 @@
 "use client";
 
+import { Busy } from "./busy";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,8 @@ import type { ShareEntry } from "./gifts";
 import s from "./christmas.module.css";
 
 export function Share({ entry }: { entry: ShareEntry }) {
-  const [qr, setQr] = useState("");
+  const [qr, setQr] = useState<string | null>("");
+  const [attempt, retry] = useState(0);
   const [status, setStatus] = useState("");
   const link = useRef<HTMLInputElement>(null);
   const { shareUrl, recipientName } = entry;
@@ -18,10 +20,10 @@ export function Share({ entry }: { entry: ShareEntry }) {
     })).then(data => {
       if (active) setQr(data);
     }).catch(() => {
-      if (active) setStatus("QR code unavailable. You can still share the link.");
+      if (active) setQr(null);
     });
     return () => { active = false; };
-  }, [shareUrl]);
+  }, [shareUrl, attempt]);
 
   async function copy() {
     try {
@@ -36,10 +38,15 @@ export function Share({ entry }: { entry: ShareEntry }) {
   return <div className={s.share}>
     <h1>Your gift is ready!</h1>
     <p>Share the link or QR code with {recipientName}.</p>
-    {qr && <a download="dearly-christmas.png" href={qr}>
+    <div className={s.qrSpace}>
+      {qr === null ? <div role="alert">
+        <p>QR code unavailable. Your link still works.</p>
+        <button className={s.textLink} onClick={()=>{setQr("");retry(attempt+1)}}>Retry QR code</button>
+      </div> : !qr ? <Busy label="Making your QR code"/> : <a download="dearly-christmas.png" href={qr}>
       <Image src={qr} unoptimized alt="Scan to open your gift" width={224} height={224} />
       Download QR code ↓
-    </a>}
+      </a>}
+    </div>
     <input ref={link} aria-label="Gift link" value={shareUrl} readOnly onFocus={e => e.target.select()} />
     <div className={s.actions}>
       <a className={s.secondary} href={shareUrl} target="_blank" rel="noreferrer">Open gift ↗</a>
