@@ -1,26 +1,34 @@
-# Dearly | Send a little Christmas magic
+# Dearly · Make their Christmas
 
-**24 seconds · Vertical 9:16 · 1080 × 1920 · 30 fps**
+Two vertical edits at 1080 × 1920, 30 fps, with English narration, original music and sound effects.
 
-A first-time sender follows Sam as they decorate a tree for Mia. Each action gets one short instruction. A pink heart and the same cocoa wish connect the editor, the preview and the gift Mia opens.
+## Posting guide
 
-| Time | Picture and action | On-screen cue |
-| --- | --- | --- |
-| 0–2.5s | The felt bouquet, tree and letter appear over the snowy village. | Send a little Christmas magic. |
-| 2.5–5s | Tap Christmas Tree in the three-gift picker. | Choose a gift |
-| 5–8s | Drag the pink heart from the tray to the right branch. | Drag an ornament |
-| 8–11.5s | Fill in Mia, Sam and “Save me a mug of cocoa!” Tap Preview gift. | Write a wish |
-| 11.5–14s | Check the message and tap Create link & QR code. | Preview your gift |
-| 14–17.5s | Hold the sample QR steady and tap Copy link. | Share a link or QR code |
-| 17.5–21s | Mia taps Light up the tree. The lights come on and the wish appears. | Their turn to open it |
-| 21–24s | Return to all three gifts and hold the web address. | Make a gift of your own. |
+Use **Dearly-captioned.mp4** for the full 35-second walkthrough and **Dearly-15s-captioned.mp4** for the quick 15-second version. Both include open captions for muted viewing. Use Dearly.mp4 or Dearly-15s.mp4 with the matching SRT file if the platform supports separate captions. Avoid enabling automatic captions over the captioned editions.
 
-## Posting notes
+Dearly-cover.jpg is the vertical cover. Dearly-storyboard.jpg shows selected moments from the main edit.
 
-Use Dearly.mp4 with Dearly-cover.jpg. Keep the full vertical frame so the address stays visible. The animation uses Dearly’s artwork and simplified controls. The original instrumental score has no voice-over. The instructions also work on mute.
+## Main edit
 
-The QR contains a self-contained sample tree with fictional names. It opens through Dearly’s existing /open route. Keep that route available while the clip is in circulation. The closing URL leads directly to the gift picker.
+| Time | Action |
+| --- | --- |
+| 0–4s | A notification for Mia opens into a smiling letter. |
+| 4–7s | Choose a gift in Dearly. |
+| 7–12s | Build a flower petal by petal, add a photo and tie a bow. |
+| 12–18s | Hang a heart, draw the lights and reveal a wish. |
+| 18–23s | Write a letter and peel the heart to discover the P.S. |
+| 23–28s | Seal the letter, create its QR code and share the link. |
+| 28–32s | Mia places the final petal on a bouquet. |
+| 32–35s | The gifts come together above the site address. |
 
-## Suggested caption
+The promo combines captured Dearly interface elements and animated demonstrations made with Dearly’s felt artwork. The share screen uses a self-contained example letter with fictional names. Scanning it opens the sample through the site’s /open route. No personal gift was published. The English voice-over was synthesized locally with Kokoro using the af_heart voice.
 
-Who would you save a mug of cocoa for? 🎄 Pick a bouquet, a letter or a tree, add a wish, and send it with a link or QR code. Make yours at https://dearly-woad.vercel.app
+## Suggested social caption
+
+Who would you save the last petal for? 🌹
+
+Make a Christmas bouquet, tuck a wish into a tree, or hide a P.S. beneath a little felt heart. Send it with a link or QR code. No sign-up needed.
+
+🎄 Make yours at https://dearly-woad.vercel.app
+
+#Dearly #ChristmasGift #DigitalGifts #ChristmasLetter #MadeWithLove
