@@ -351,7 +351,7 @@
   box-shadow: 0 0 4px 2px #ffcc46,0 0 14px 5px #ffb21f; pointer-events: none;
   animation: kindle .4s backwards;
 }
-.tree i:first-of-type { box-shadow: 0 0 18px 12px #ffd654; }
+.tree i.topLight { box-shadow: 0 0 18px 12px #ffd654; }
 @keyframes kindle { from { opacity: 0; } }
 .bauble {
   font: 24px/1 Georgia,serif; position:absolute; top:40%; left:50%; translate:-50% -50%;
@@ -691,3 +691,106 @@
   .ornament button, .polaroid button, .insert button { transition: scale .18s; }
   :is(.ornament, .polaroid, .insert)[data-movable=false] button:hover { scale: 1.05; }
 }
+
+/* Stitched wish ornaments and the florist's tools */
+.tools, .noteTabs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:10px auto; align-items:center }
+.tools button, .noteTabs button {
+  color:var(--pine); font-size:14px; font-weight:650; display:flex; gap:6px; align-items:center;
+  background:var(--fabric) #fffcf4; border:1px solid #dcc39d; padding:7px 12px;
+  min-height:40px; border-radius:18px; box-shadow:0 2px #e4c59e;
+}
+.tools button:hover,.noteTabs button:hover {border-color:var(--pine)}
+.tools button[aria-pressed=true],.noteTabs button[aria-pressed=true] {
+  background:var(--felt) #25614d;color:white;box-shadow:0 2px #144235;
+  outline:1px dashed #f3e1bdad; outline-offset:-4px;
+}
+.notes { display:grid; gap:10px; text-align:left; min-width:0 }
+.notes .noteTabs {margin:0;justify-content:start}
+.notes .textLink {margin:0; font-size:14px}
+.notes select {
+  color:var(--pine); background:var(--fabric) #fffdf8; border:1px solid #d2c7ae;
+  padding:9px 10px; width:100%; margin-top:5px; font-size:16px; border-radius:14px;
+}
+.notes summary { color:var(--pine); font-weight:600; font-size:14px;cursor:pointer }
+.notes .tools input { width:74px; padding:6px; margin:0 }
+.patch {position:relative; display:block; width:100%; pointer-events:none}
+.patch img {width:100%}
+.noteTabs .patch {width:30px}
+.noteTabs .patch b {top:66%;font-size:9px}
+.patch[data-tint="1"] img {filter:sepia(.95) saturate(3) hue-rotate(302deg)}
+.patch[data-tint="2"] img {filter:sepia(.95) saturate(2) hue-rotate(98deg)}
+.patch b {white-space:nowrap;position:absolute;top:83%;left:50%;translate:-50% -10%;color:#603218;background:#ffefbe;padding:1px 4px;border-radius:5px;font:700 11px/1.25 var(--sans);box-shadow:0 1px #bd9560}
+.tree[data-felt=true] .bauble[data-stitched=true]::after {border:2px dashed #ffde78; animation:stitch .48s ease-out}
+@keyframes stitch {from {rotate:-45deg;scale:1.4;opacity:.3}}
+.wire,.flurry,.canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.canvas {z-index:12;pointer-events:auto;touch-action:none;cursor:crosshair;border:1px dashed #95763e;border-radius:20px}
+.flurry {overflow:hidden;z-index:7}
+.flurry span {position:absolute;color:#fff8e7;font-size:13px;text-shadow:0 0 3px #68521c;animation:drift 4s linear infinite}
+@keyframes drift {0% {translate:0 -50px;opacity:0} 25%,65%{opacity:1} 100%{translate:12px 65px;opacity:0}}
+.wishTag {background:var(--fabric) #fffdf5;outline:1px dashed #d7ac73;outline-offset:-6px;box-shadow:0 3px 6px #523e191e;
+  padding:18px;border-radius:16px;margin:16px auto;animation:unfold .36s both}
+.wishTag strong {font-size:14px;color:var(--berry)}
+.wishTag .message {margin:5px 0 0}
+.option {font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.paper .option input {width:18px;height:18px;margin:0;accent-color:var(--pine)}
+.tray button,.maker > button,.ribbon button { touch-action:none; user-select:none }
+.tray img,.maker img,.ribbon img {pointer-events:none}
+.maker {display:grid;align-items:center;gap:10px;grid-template-columns:34% 1fr}
+.maker > button {width:100%;cursor:grab}
+.maker > button:disabled {opacity:1;cursor:default}
+.flower {display:block;position:relative;width:100%;aspect-ratio:1;pointer-events:none}
+.leaf {display:block;position:absolute;left:31%;top:1%;width:38%;height:52%;transform-origin:50% 94%}
+.leaf:empty {border-radius:50%;border:1.5px dashed #bc965e;background:#fffaee99}
+.flower::after {content:"";display:block;position:absolute;inset:37%;border-radius:50%;
+  background:var(--felt) #fdc551;border:2px dashed #ffeac0;box-shadow:0 2px 4px #54211388}
+.flower[data-center="1"]::after {background-color:#cd434b}
+.flower[data-center="2"]::after {background-color:#2d634c}
+.petal {display:block;width:100%;height:100%;animation:bloom .32s ease-out}
+.petal img {width:100%;height:100%}
+.petal[data-color="2"] img {filter:sepia(.45) saturate(.7) brightness(1.8) hue-rotate(315deg)}
+.petal[data-color="3"] img {filter:sepia(1) saturate(4) brightness(1.55) hue-rotate(355deg)}
+.tools .petal,.primary .petal {width:24px;height:24px}
+.ribbon > .petal {position:absolute;left:36%;top:18%;width:28%;height:auto;rotate:25deg}
+.ribbon[data-tie=true] button {display:block;width:100%;pointer-events:auto;cursor:grab}
+.ribbon button span {display:block}
+.ribbon[data-tied=true] button img {animation:tieBow .6s ease-out}
+@keyframes tieBow {0% {scale:1.45 .4} 65% {scale:.8 1.1} 100%{scale:1}}
+.promise {font:italic 22px/1.4 var(--display);color:var(--berry);margin-top:12px}
+@media(max-width:980px){
+  .maker {display:block}
+  .maker > button {max-width:108px}
+  .tools button,.noteTabs button {padding:6px 9px;font-size:13px;min-height:44px}
+}
+@media(max-width:790px){
+  .notes .noteTabs {justify-content:center}
+  .notes textarea {min-height:92px}
+}
+
+.tree .star { position:absolute; width:20%; aspect-ratio:1; top:-2%; left:40%;z-index:2; border-radius:50% }
+.tree .star img {filter:drop-shadow(0 0 10px #ffdf6a); animation:bloom .5s}
+.tree[data-star=true] i {animation:kindle .6s backwards}
+.tree[data-editor=true] .star {cursor:pointer}
+.tree .topLight {translate:-50% -50%}
+.tree[data-editor=true] .tiny[data-style="7"]:hover img {animation:wiggle .4s}
+.tree[data-editor=true] .tiny[data-style="8"]:hover img {animation:swing .45s}
+.primary[data-last=true] {touch-action:none; position:relative; z-index:9; overflow:visible}
+.primary[data-last=true] .petal {position:relative;z-index:1}
+.wrapped[data-last=true][data-opening=true] .ribbon {animation-delay:.42s}
+.wrapped[data-last=true][data-opening=true] .leaf:last-child .petal {animation-delay:.38s;animation-fill-mode:backwards}
+.wrapped[data-last=true][data-opening=true] .ribbon > .petal {animation-delay:.38s;animation-fill-mode:backwards}
+.board .polaroid {z-index:7}
+
+.postscript {text-align:left;font-size:14px;font-weight:650;color:var(--berry)}
+.postscript summary {cursor:pointer;padding-block:4px}
+.postscript label {display:block;margin-top:8px;color:var(--pine)}
+.unfoldLetter {transform-origin:50% 0;animation:fold .5s ease-out}
+
+@media(max-width:790px) {
+  .florist[data-letter=true] {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .florist[data-letter=true] .form {display:contents}
+  .florist[data-letter=true] .design {order:1;margin-top:5px}
+  .florist[data-letter=true] .form > .primary {order:2}
+}
+.envelope[data-peel=true] span {cursor:grab;touch-action:none;user-select:none}
+.envelope[data-peel=true] span:active {cursor:grabbing}
+.envelope[data-peel=true] img {pointer-events:none}

@@ -9,7 +9,7 @@ export const pieces = [
   { art: "red-petal", label: "Red petal", size: 12, layer: 4 },
   { art: "white-petal", label: "Ivory petal", size: 12, layer: 4 },
 ] as const;
-export type Piece = { type: number; x: number; y: number };
+export type Piece = { type: number; x: number; y: number; petals?: string; center?: number; turn?: number; size?: number; front?: boolean; charm?: number };
 export const maxPieces = 32;
 
 const foliage = [[24,35],[74,32],[44,19],[52,36],[34,27],[63,21],[17,46],[81,43]];
@@ -51,4 +51,32 @@ export function unpack(value: string, maxType = pieces.length - 1): Piece[] {
   return value.match(/.{5}/g)!.map(entry => ({
     type: Number(entry[0]), x: Number(entry.slice(1,3)), y: Number(entry.slice(3)),
   }));
+}
+
+// One seven-character record per piece, separate from the original coordinates.
+// A six-petal flower has four colors per petal (12 bits), then a center color.
+export function finishes(items: Piece[]) {
+  return items.map(p => {
+    const bloom = p.petals ? 1 + parseInt(p.petals, 4) + (p.center ?? 0)*4096 : 0;
+    return bloom.toString(36).padStart(3,"0") + (p.turn ?? 0).toString(36)
+      + (p.size ?? 0) + Number(!!p.front) + (p.charm ?? 0);
+  }).join("");
+}
+
+export function readBouquet(value: string, finish?: string) {
+  const items = unpack(value);
+  if (!finish || finish.length !== items.length*7 || !/^(?:[0-9a-z]{3}[0-9ab][012][01][0-4])+$/.test(finish)) return items;
+  return items.map((piece,i) => {
+    const code = finish.slice(i*7,i*7+7);
+    const bloom = parseInt(code.slice(0,3),36)-1;
+    if (piece.type === 0 && bloom >= 0 && bloom < 3*4096) {
+      piece.petals = (bloom%4096).toString(4).padStart(6,"0");
+      piece.center = Math.floor(bloom/4096);
+    }
+    if (code[3] !== "0") piece.turn = parseInt(code[3],36);
+    if (code[4] !== "0") piece.size = Number(code[4]);
+    if (code[5] === "1") piece.front = true;
+    if (piece.type === 4 && code[6] !== "0") piece.charm = Number(code[6]);
+    return piece;
+  });
 }

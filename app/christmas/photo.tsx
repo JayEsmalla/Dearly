@@ -12,7 +12,7 @@ export type GiftImage = {
   edit?: { move: (point: Point) => void; adjust: () => void };
 };
 
-function useDrag(start: (button: HTMLButtonElement) => (dx: number, dy: number) => void) {
+export function useDrag(start: (button: HTMLButtonElement) => (dx: number, dy: number) => void) {
   const drag = useRef<{ id: number; x: number; y: number; move: ReturnType<typeof start> } | null>(null);
   const moved = useRef(false);
   function update(e: PointerEvent<HTMLButtonElement>) {
@@ -45,7 +45,7 @@ function useDrag(start: (button: HTMLButtonElement) => (dx: number, dy: number) 
   };
 }
 
-function arrows(e: KeyboardEvent<HTMLButtonElement>, move: (dx: number, dy: number) => void) {
+export function arrows(e: KeyboardEvent<HTMLButtonElement>, move: (dx: number, dy: number) => void) {
   if (!e.key.startsWith("Arrow")) return;
   e.preventDefault();
   move(Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft"),

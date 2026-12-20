@@ -1,6 +1,10 @@
+import type { Stationery } from "./stationery";
+import type { Craft } from "./craft";
 import type { Kind } from "./gifts";
 import type { Piece } from "./arrangement";
 import type { PhotoLayout } from "./photo-layout";
+
+export type FlowerDraft = { petals: string; center: number };
 
 export type Draft = {
   step: "arrange" | "write";
@@ -10,9 +14,13 @@ export type Draft = {
   extra: string[];
   items: Piece[];
   tree: Piece[];
+  craft?: Craft;
+  flower?: FlowerDraft;
+  lastPetal?: boolean;
   wrap: string;
   ribbon: string;
   seal: string;
+  stationery?: Stationery;
   layout: PhotoLayout;
   file?: File;
 };

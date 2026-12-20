@@ -204,3 +204,69 @@ test("browser photo preparation keeps the crop ratio and fits the multipart uplo
   assert.equal(await preparePhoto(tiny), tiny);
   await assert.rejects(preparePhoto(new File(["bad"], "broken.png", { type: "image/png" })), /prepare/);
 });
+
+test("handmade flowers, transforms and charms fit a full bouquet and round-trip", () => {
+  const { finishes, readBouquet } = loadModule("../app/christmas/arrangement.ts");
+  const items = Array.from({length:maxPieces}, (_,i)=>i%2
+    ? {type:4,x:25,y:45,charm:4}
+    : {type:0,x:50,y:51,petals:i===0?"000000":i===2?"333333":"012321",center:i%3,turn:11,size:2,front:true});
+  const details = {arrangement:pack(items),finish:finishes(items),lastPetal:"1"};
+  const gift = {kind:"bouquet",recipient:"Sam",sender:"Lee",message:"Merry Christmas!",details};
+  const saved = fromPublished(publishGiftInputSchema.parse(toInput(gift)));
+  assert.deepEqual(readBouquet(saved.details.arrangement,saved.details.finish),items);
+  assert.deepEqual(readBouquet(details.arrangement,"broken"),unpack(details.arrangement));
+  assert.deepEqual(readBouquet(details.arrangement),unpack(details.arrangement));
+});
+
+test("wish topics, embroidered initials, snow and drawn lights survive sharing", () => {
+  const { newCraft,readCraft,readLights } = loadModule("../app/christmas/craft.ts");
+  const { startingTree } = loadModule("../app/christmas/tree-layout.ts");
+  const craft = newCraft();
+  craft.patches[2] = { topic:4,tint:2,initials:"SJ" };
+  craft.lights = "50404065".repeat(24);
+  craft.snow = true;
+  const details = {ornaments:"012",treeLayout:pack(startingTree),patches:JSON.stringify(craft.patches),
+    snow:"1",lights:craft.lights,wishTwo:"Thank you",wishThree:"Home"};
+  const gift = {kind:"tree",recipient:"Sam",sender:"Lee",message:"Merry Christmas!",details};
+  const saved = fromPublished(publishGiftInputSchema.parse(toInput(gift)));
+  assert.deepEqual(readCraft(saved.details),craft);
+  assert.deepEqual(readCraft(readStandalone(new URL(standalonePath(gift),"https://example.org").hash).details),craft);
+  assert.equal(readLights(craft.lights).length,48);
+  assert.deepEqual(readLights("invalid"),[]);
+  assert.equal(readCraft({patches:"[1,2,3]"}),undefined);
+  assert.equal(readCraft({}),undefined);
+});
+
+const { freshLetter, letterDetails, readLetter, addSticker, stickerLimit, marginSpot } = loadModule("../app/christmas/stationery.ts");
+
+test("letter stationery, P.S. and Polaroid survive publishing and standalone delivery", () => {
+  const style = freshLetter();
+  style.paper = 3;
+  style.script = 1;
+  style.ps = "I saved a cookie for you. 💌";
+  style.caption = "A very snowy Christmas";
+  style.photo = {x:15,y:80,angle:8,clip:true};
+  for (let i=0;i<12;i++) style.stickers=addSticker(style.stickers,i%9);
+  assert.equal(style.stickers.length,stickerLimit);
+  const gift = {kind:"letter",recipient:"Sam",sender:"Lee",message:"Merry Christmas!",
+    details:{seal:"Pine",...letterDetails(style,true)}};
+  const stored = fromPublished(publishGiftInputSchema.parse(toInput(gift)));
+  assert.deepEqual(readLetter(stored.details),style);
+  const link = new URL(standalonePath(gift),"https://example.org");
+  assert.deepEqual(readLetter(readStandalone(link.hash).details),style);
+  assert.equal(letterDetails(style,false).caption,"");
+  assert.equal(letterDetails(style,false).print,"");
+});
+
+test("letter stickers stay near edges and malformed positions have safe defaults", () => {
+  for(const [x,y] of [[-100,60],[35,50],[200,20],[50,150]]){
+    const p=marginSpot(x,y);
+    assert.ok([8,92].includes(p.x)||[8,92].includes(p.y));
+    assert.ok(p.x>=8 && p.x<=92 && p.y>=8 && p.y<=92);
+  }
+  const style=readLetter({stickers:"9,19,23;bad",paper:"88",script:"-4",print:"invalid"});
+  assert.deepEqual(style.stickers,[]);
+  assert.deepEqual(style.photo,freshLetter().photo);
+  assert.equal(style.paper,0);
+  assert.equal(style.script,0);
+});

@@ -2,9 +2,9 @@
 
 Make a digital Christmas gift and share it by link or downloadable QR code. Recipients can open gifts in a browser without signing in.
 
-- **Christmas Bouquet** — Pick a starting arrangement or clear it. Add up to 32 flowers, sprigs, berries, and loose petals. Drag pieces or select them and use the arrow keys. Remove individual pieces, undo changes, and add a note.
-- **Christmas Letter** — Write a personal message of up to 240 characters.
-- **Christmas Tree** — Drag up to 15 decorations and three wish ornaments onto the branches. Tap the tray to add a decoration, tap a small decoration to remove it, or tap a large one to change its design. Arrow keys move focused ornaments. Recipients light the tree and tap the large ornaments to read their wishes. Previously shared trees and wish jars still open.
+- **Christmas Bouquet** — Arrange up to 32 pieces. Add ready-made stems or build a six-petal flower with four colors and three centers. Drag from the tray or tap to add. Select a piece to resize, rotate or bring it forward. Extras include felt charms and a petal brush. On the note screen, tap or pull the bow and optionally save a final petal for the recipient. It completes the first handmade flower or lands on the bow. Recipients can skip straight to the note.
+- **Christmas Letter** — Pick paper and handwriting, write up to 240 characters and decorate the margins with up to eight felt stickers. Add an optional P.S. beneath a peelable heart. Drag the Polaroid, rotate it and add a caption on the back. Fold and press the seal before sharing. Recipients can skip the envelope animation, flip the photo or open it full size. The P.S. is a playful reveal that anyone with the link can read.
+- **Christmas Tree** — Hang up to 15 decorations and one to three stitched ornaments. Tap an ornament to write a wish, a thank you, a memory, a promise or a note of comfort. Customize the tint and initials. Draw lights on the branches or use the default lights. Each revealed note lights part of the tree. Recipients can read all wishes immediately and optionally turn on bells. Earlier Christmas gifts still open.
 
 Preview the gift before creating the link. **My drafts** keeps one unfinished design per gift type in IndexedDB on this browser, including the prepared photo. Publishing clears that draft. Copy the recipient link or download the QR before leaving.
 
